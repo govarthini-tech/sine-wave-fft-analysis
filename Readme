@@ -1,0 +1,110 @@
+# Fast Fourier Transform (FFT) Signal Processing in Python
+
+A clean, modular Python toolkit for performing **Fast Fourier Transform (FFT)** spectral analysis on 1D signals. Designed as a practical signal processing reference covering synthetic signal generation, windowing, single-sided amplitude scaling, dominant peak detection, and dual-domain visualization.
+
+## Features
+
+- **Synthetic Signal Generator**: Create multi-tone sinusoidal signals with configurable sampling rates, durations, and additive Gaussian noise.
+- **Windowing Support**: Apply `hann`, `hamming`, `blackman`, or rectangular (`none`) windows with coherent-gain amplitude compensation to reduce spectral leakage.
+- **Single-Sided RFFT**: Efficient real-valued FFT (`numpy.fft.rfft`) with optional DC-offset removal and zero-padding.
+- **Peak Detection**: Automatically identify and rank dominant frequency components using `scipy.signal.find_peaks`.
+- **Dual-Domain Visualization**: Plot time-domain waveforms alongside annotated frequency-domain magnitude spectra.
+
+## Project Structure
+
+```text
+fft-signal-processing/
+├── assets/
+│   └── fft_spectrum_example.png
+├── examples/
+│   └── demo_fft.py
+├── src/
+│   ├── __init__.py
+│   └── fft_analysis.py
+├── tests/
+│   └── test_fft.py
+├── .gitignore
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
+
+## Installation
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/<your-username>/fft-signal-processing.git
+cd fft-signal-processing
+```
+
+2. Create and activate a virtual environment (recommended):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+```
+
+3. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Quick Start
+
+Run the included demonstration script:
+
+```bash
+python examples/demo_fft.py
+```
+
+### Python API Example
+
+```python
+from src.fft_analysis import (
+    compute_fft,
+    find_dominant_frequencies,
+    generate_composite_signal,
+    plot_time_and_frequency,
+)
+
+# 1. Generate a 2000 Hz sampled signal with 50 Hz, 120 Hz, and 300 Hz tones
+time, signal = generate_composite_signal(
+    frequencies=[50.0, 120.0, 300.0],
+    amplitudes=[1.0, 0.6, 0.35],
+    sampling_rate=2000.0,
+    duration=1.0,
+    noise_std=0.2,
+    seed=42,
+)
+
+# 2. Compute windowed single-sided FFT
+fft_result = compute_fft(signal, sampling_rate=2000.0, window_type="hann", zero_pad_factor=2)
+
+# 3. Extract dominant frequencies
+peaks = find_dominant_frequencies(fft_result.frequencies, fft_result.magnitudes, top_k=3)
+for freq, mag in peaks:
+    print(f"{freq:.2f} Hz -> {mag:.4f}")
+
+# 4. Save time & frequency domain plot
+plot_time_and_frequency(time, signal, fft_result, output_path="assets/fft_spectrum_example.png")
+```
+
+## Mathematical Background
+
+- **Frequency Resolution**: $\Delta f = \frac{f_s}{N}$, where $f_s$ is the sampling rate and $N$ is the number of samples.
+- **Nyquist Limit**: For real-valued signals, unique frequency content spans from $0\text{ Hz}$ up to $\frac{f_s}{2}$.
+- **Windowing & Coherent Gain**: Multiplying a finite-length signal by a taper (such as a Hann window) suppresses spectral leakage from non-integer cycle counts, while dividing by the window's mean value (coherent gain) preserves true tone amplitudes.
+
+## Running Tests
+
+Execute the unit test suite from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
