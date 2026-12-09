@@ -1,1 +1,80 @@
+# Detecting Hidden Frequencies in Noise with the FFT
 
+A beginner digital signal processing (DSP) project in Python. It shows how two sine waves buried in heavy noise, completely invisible in the time domain, become clearly visible in the frequency domain using the Fast Fourier Transform (FFT).
+
+## Overview
+
+The notebook `fft_python.ipynb` does the following:
+
+1. Generates a 10 second signal sampled at 1000 Hz.
+2. Builds the signal as the sum of a 5 Hz sine wave and a 20 Hz sine wave.
+3. Adds strong Gaussian noise (standard deviation 6, while each sine wave has amplitude 1).
+4. Plots the noisy signal in the time domain.
+5. Computes the FFT and plots the magnitude spectrum from 0 to 50 Hz.
+
+## Results
+
+**Time domain:** the two sine waves cannot be seen at all, because the noise is much larger than the signal.
+
+![Time domain plot](images/time_domain.png)
+
+**Frequency domain:** two clear peaks appear at 5 Hz and 20 Hz, standing well above the noise floor.
+
+![FFT spectrum](images/fft_spectrum.png)
+
+## Key concepts
+
+- **Sampling and sampling frequency:** the signal is represented by 1000 samples per second.
+- **Time domain vs frequency domain:** the time plot shows how a signal changes, while the FFT shows which frequencies it contains.
+- **Signal-to-noise ratio (SNR):** with noise six times larger than each sine wave, the signal is hard to see, yet the FFT still finds it.
+- **Effect of signal length:** a longer observation (10 s instead of 1 s) concentrates the signal energy at its frequency, while the noise spreads across all frequencies, so the peaks stand out more. This is a simple form of processing gain.
+
+## How the code works
+
+| Step | Code idea | Purpose |
+|------|-----------|---------|
+| Time vector | `t = np.arange(0, 10, 1/fs)` | 10 seconds of samples at `fs = 1000` Hz |
+| Signal | `sin(2π·5·t) + sin(2π·20·t)` | Two tones at 5 Hz and 20 Hz |
+| Noise | `6 * np.random.randn(len(t))` | Random noise, much stronger than the signal |
+| FFT | `np.fft.fft(x)` | Converts the signal to the frequency domain |
+| Frequency axis | `np.fft.fftfreq(len(x), 1/fs)` | Labels each FFT point with its frequency in Hz |
+| Magnitude | `np.abs(X) / len(x)` | Gives a properly scaled amplitude |
+
+Only the first half of the spectrum is plotted, because for a real signal the second half is a mirror image of the first.
+
+## Tools used
+
+- Python 3
+- NumPy
+- Matplotlib
+- Jupyter Notebook (VS Code)
+
+## How to run
+
+```bash
+pip install numpy matplotlib jupyter
+jupyter notebook fft_python.ipynb
+```
+
+Run the cells from top to bottom. Because the noise is random, the spectrum looks slightly different each time, but the peaks at 5 Hz and 20 Hz should always be visible.
+
+## Things to try
+
+- Change the noise level (the `6` in the code) and find the value where the peaks disappear.
+- Change the signal length from 10 seconds to 1 second and compare the peak heights.
+- Change the frequencies to 50 Hz and 120 Hz, and update `plt.xlim` to see them.
+- Reduce `fs` below 40 Hz and observe aliasing.
+
+## What I learned
+
+This was my first hands-on DSP project. It showed me why engineers move to the frequency domain: signals that look like pure noise in time can reveal clear structure in frequency. The same idea sits behind radar range detection and wireless communication, which I plan to explore in my next projects.
+
+## Next steps
+
+- Design and apply low-pass and band-pass filters to clean the signal.
+- Build an FMCW radar simulator that uses a range FFT.
+- Simulate a BPSK/QPSK link and plot bit error rate against SNR.
+
+## Author
+
+Govarthini, ECE student.
